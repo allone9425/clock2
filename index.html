@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DW Digital Clock</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="main-wrapper">
+      <div class="clock-container">
+        <div class="clock-box">
+          <div id="date" class="date-display">00.00.00 AAA</div>
+          <div id="clock" class="clock-display">
+            <span id="hours">00</span><span class="blink">:</span
+            ><span id="minutes">00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="calendar-container">
+        <div class="calendar-inner">
+          <div class="calendar-header">
+            <span>M</span><span>T</span><span>W</span><span>T</span
+            ><span>F</span><span>S</span><span>S</span>
+          </div>
+          <div id="calendar-days" class="calendar-grid"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const dateElement = document.getElementById("date");
+      const hourElement = document.getElementById("hours");
+      const minuteElement = document.getElementById("minutes");
+      const calendarDaysElement = document.getElementById("calendar-days");
+
+      let lastDateText = "";
+      let lastDayValue = -1;
+
+      function updateAll() {
+        const now = new Date();
+
+        // 1. 기존 시계 업데이트 (로직 유지)
+        const yy = String(now.getFullYear()).slice(-2);
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+        const dayText = `${yy}.${mm}.${dd} ${days[now.getDay()]}`;
+
+        const h = String(now.getHours()).padStart(2, "0");
+        const m = String(now.getMinutes()).padStart(2, "0");
+
+        if (dayText !== lastDateText) {
+          dateElement.textContent = dayText;
+          lastDateText = dayText;
+        }
+        if (h !== hourElement.textContent) hourElement.textContent = h;
+        if (m !== minuteElement.textContent) minuteElement.textContent = m;
+
+        // 2. 달력 업데이트 (오늘 날짜가 바뀔 때만 실행)
+        if (now.getDate() !== lastDayValue) {
+          renderCalendar(now);
+          lastDayValue = now.getDate();
+        }
+
+        requestAnimationFrame(updateAll);
+      }
+
+      function renderCalendar(now) {
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        const today = now.getDate();
+
+        const firstDay = new Date(year, month, 1).getDay(); // 일요일: 0
+        const lastDate = new Date(year, month + 1, 0).getDate();
+
+        calendarDaysElement.innerHTML = "";
+
+        // 월요일 시작으로 정렬 (이미지 기준)
+        let offset = firstDay === 0 ? 6 : firstDay - 1;
+        for (let i = 0; i < offset; i++) {
+          calendarDaysElement.appendChild(document.createElement("div"));
+        }
+
+        for (let i = 1; i <= lastDate; i++) {
+          const dayDiv = document.createElement("div");
+          dayDiv.textContent = i;
+          if (i === today) dayDiv.className = "today";
+          calendarDaysElement.appendChild(dayDiv);
+        }
+      }
+
+      // 초기 실행
+      requestAnimationFrame(updateAll);
+    </script>
+  </body>
+</html>
